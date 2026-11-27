@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWAPX — Прямой бартер без денег</title>
+    <style>
+        :root {
+            --bg: #090d16;
+            --surface: #111827;
+            --surface-2: #172033;
+            --surface-3: #0b101b;
+            --border: #1f2937;
+            --border-soft: rgba(255, 255, 255, 0.08);
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --dim: #6b7280;
+            --emerald: #10b981;
+            --emerald-hover: #34d399;
+            --emerald-ink: #030712;
+            --amber: #fbbf24;
+            --rose: #f43f5e;
+            --blue: #60a5fa;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .page-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        @media (min-width: 640px) {
+            .container {
+                padding: 0 24px;
+            }
+        }
+
+        /* Навигация */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(12, 18, 32, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .header-inner {
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #10b981, #2dd4bf);
+            color: var(--emerald-ink);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+        }
+
+        .brand-title span {
+            color: var(--emerald);
+        }
+
+        .pill-zero {
+            display: none;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--emerald-hover);
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        @media (min-width: 1024px) {
+            .pill-zero {
+                display: inline-flex;
+            }
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            max-width: 440px;
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .search-wrap {
+                display: block;
+            }
+        }
+
+        .search-mobile {
+            padding: 0 16px 12px;
+        }
+
+        @media (min-width: 640px) {
+            .search-mobile {
+                display: none;
+            }
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+            display: inline-flex;
+        }
+
+        .input, .select, .textarea {
+            width: 100%;
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 14px;
+            color: #ffffff;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .input::placeholder, .textarea::placeholder {
+            color: var(--dim);
+        }
+
+        .input:focus, .select:focus, .textarea:focus {
+            border-color: var(--emerald);
+        }
+
+        .search-input {
+            padding-left: 38px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            background: rgba(17, 24, 39, 0.9);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 9px 14px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--emerald);
+            color: var(--emerald-ink);
+            box-shadow: 0 10px 24px -10px rgba(16, 185, 129, 0.55);
+        }
+
+        .btn-primary:hover {
+            background: var(--emerald-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-ghost {
+            color: #d1d5db;
+            font-weight: 600;
+            padding: 8px 10px;
+        }
+
+        .btn-ghost:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+            border: 1px solid #2d3a50;
+            color: #f3f4f6;
+            font-weight: 600;
+        }
+
+        .btn-secondary:hover {
+            background: #22304a;
+        }
+
+        .btn-danger-ghost {
+            background: var(--surface-2);
+            border: 1px solid #2d3a50;
+            color: #d1d5db;
+            font-weight: 600;
+        }
+
+        .btn-danger-ghost:hover {
+            background: rgba(244, 63, 94, 0.14);
+            border-color: rgba(244, 63, 94, 0.35);
+            color: #fda4af;
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-2);
+            border: 1px solid #2d3a50;
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--emerald);
+        }
+
+        .badge-count {
+            background: var(--emerald);
+            color: var(--emerald-ink);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+
+        /* Основной контент */
+        .main {
+            flex: 1;
+            padding: 24px 0 40px;
+        }
+
+        .stack-lg > * + * {
+            margin-top: 24px;
+        }
+
+        .stack-md > * + * {
+            margin-top: 16px;
+        }
+
+        .stack-sm > * + * {
+            margin-top: 10px;
+        }
+
+        .hero {
+            border-radius: 20px;
+            background: linear-gradient(115deg, #111827 0%, #152033 55%, rgba(6, 78, 59, 0.45) 100%);
+            border: 1px solid var(--border);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .hero {
+                flex-direction: row;
+                align-items: center;
+                padding: 28px;
+            }
+        }
+
+        .hero-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--emerald-hover);
+            margin-bottom: 6px;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: #ffffff;
+        }
+
+        @media (min-width: 640px) {
+            .hero-title {
+                font-size: 30px;
+            }
+        }
+
+        .hero-sub {
+            margin: 6px 0 0;
+            font-size: 14px;
+            color: var(--muted);
+            max-width: 660px;
+        }
+
+        /* Фильтры */
+        .filters-bar {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        @media (min-width: 1024px) {
+            .filters-bar {
+                flex-direction: row;
+                align-items: center;
+            }
+        }
+
+        .cat-scroll {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .cat-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-btn {
+            white-space: nowrap;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background: var(--surface);
+            color: #d1d5db;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+        }
+
+        .cat-btn:hover {
+            border-color: #374151;
+            color: #ffffff;
+        }
+
+        .cat-btn.active {
+            background: var(--emerald);
+            color: var(--emerald-ink);
+            border-color: var(--emerald);
+        }
+
+        .filter-selects {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .filter-select {
+            width: auto;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            background: var(--surface);
+            color: #d1d5db;
+        }
+
+        /* Сетки */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 640px) {
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .grid-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 640px) {
+            .grid-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 1024px) {
+            .profile-layout {
+                grid-template-columns: 2fr 1fr;
+                align-items: start;
+            }
+        }
+
+        /* Карточка товара */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .card.clickable {
+            cursor: pointer;
+        }
+
+        .card.clickable:hover {
+            transform: translateY(-3px);
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 16px 32px -14px rgba(16, 185, 129, 0.22);
+        }
+
+        .card-media {
+            position: relative;
+            height: 192px;
+            width: 100%;
+            overflow: hidden;
+            background: var(--surface-2);
+        }
+
+        .card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+
+        .card.clickable:hover .card-media img {
+            transform: scale(1.04);
+        }
+
+        .media-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(17, 24, 39, 0.92), transparent 55%, rgba(0, 0, 0, 0.3));
+            pointer-events: none;
+        }
+
+        .media-top-left {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+        }
+
+        .tag-dark {
+            font-size: 11px;
+            font-weight: 600;
+            color: #ffffff;
+            background: rgba(9, 13, 22, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .fav-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 2;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            background: rgba(9, 13, 22, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+        }
+
+        .condition-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            z-index: 2;
+            font-size: 11px;
+            font-weight: 600;
+            color: #6ee7b7;
+            background: rgba(6, 78, 59, 0.85);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .card-body {
+            padding: 18px 18px 12px;
+        }
+
+        .label-give {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--emerald);
+        }
+
+        .card-title {
+            margin: 3px 0 6px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.35;
+        }
+
+        .card-desc {
+            margin: 0 0 14px;
+            font-size: 12px;
+            color: var(--muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .want-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.24);
+            border-radius: 12px;
+            padding: 11px 12px;
+        }
+
+        .want-head {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--amber);
+        }
+
+        .want-text {
+            margin: 4px 0 0;
+            font-size: 12px;
+            font-weight: 500;
+            color: #fef3c7;
+        }
+
+        .card-footer {
+            padding: 12px 18px 14px;
+            border-top: 1px solid rgba(31, 41, 55, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .owner-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .owner-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: #e5e7eb;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .owner-box:hover .owner-name-text {
+            color: var(--emerald-hover);
+        }
+
+        .rating-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--amber);
+        }
+
+        .city-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: var(--dim);
+            margin-top: 1px;
+        }
+
+        .mine-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--emerald-hover);
+            background: rgba(16, 185, 129, 0.12);
+            padding: 6px 12px;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        /* Заголовки секций и панели */
+        .section-head {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        @media (min-width: 640px) {
+            .section-head {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-sub {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .sub-heading {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .empty-box {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 44px 20px;
+            color: var(--muted);
+            font-size: 14px;
+            background: rgba(17, 24, 39, 0.55);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .empty-inline {
+            grid-column: 1 / -1;
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* Офферы */
+        .offer-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .offer-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .offer-dir {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .offer-dir.in {
+            background: rgba(16, 185, 129, 0.16);
+            color: var(--emerald-hover);
+        }
+
+        .offer-dir.out {
+            background: rgba(96, 165, 250, 0.16);
+            color: var(--blue);
+        }
+
+        .offer-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .offer-status.ok {
+            color: var(--emerald-hover);
+        }
+
+        .offer-status.wait {
+            color: var(--amber);
+        }
+
+        .offer-line {
+            margin: 4px 0;
+            font-size: 12px;
+            color: #d1d5db;
+        }
+
+        .offer-line strong {
+            color: #ffffff;
+        }
+
+        .offer-want-strong {
+            color: #fde68a !important;
+        }
+
+        .bot-reply {
+            margin-top: 10px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-size: 12px;
+            color: #d1fae5;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        /* Профиль и отзывы */
+        .profile-banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .avatar-lg {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #10b981, #2dd4bf);
+            color: var(--emerald-ink);
+            font-size: 24px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .badge-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--amber);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--emerald-hover);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+
+        .profile-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .profile-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .review-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+
+        .review-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .review-author {
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .review-deal {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--emerald-hover);
+            margin-bottom: 6px;
+        }
+
+        .review-text {
+            margin: 0;
+            font-size: 12px;
+            color: #d1d5db;
+        }
+
+        .review-date {
+            margin-top: 6px;
+            font-size: 10px;
+            color: var(--dim);
+        }
+
+        /* Формы и модалки */
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+
+        .field-label.emerald {
+            color: var(--emerald-hover);
+        }
+
+        .field-label.amber {
+            color: var(--amber);
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 480px) {
+            .form-grid-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .upload-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 116px;
+            border: 2px dashed #374151;
+            border-radius: 14px;
+            background: rgba(11, 16, 27, 0.7);
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            transition: border-color 0.2s ease;
+        }
+
+        .upload-box:hover {
+            border-color: var(--emerald);
+        }
+
+        .upload-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .upload-hint {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            margin: auto;
+        }
+
+        .modal-card.wide {
+            max-width: 560px;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 5;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            background: rgba(9, 13, 22, 0.75);
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #ffffff;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+
+        .auth-tab {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--muted);
+            padding-bottom: 10px;
+            margin-bottom: -11px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .auth-tab.active {
+            color: var(--emerald-hover);
+            border-bottom-color: var(--emerald);
+        }
+
+        .target-preview {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        .target-preview img {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .owner-link-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            cursor: pointer;
+        }
+
+        .owner-link-card:hover {
+            background: var(--surface-2);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            background: var(--emerald);
+            color: var(--emerald-ink);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 12px 18px;
+            border-radius: 14px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer {
+            border-top: 1px solid rgba(31, 41, 55, 0.8);
+            padding: 20px 0;
+            margin-top: 48px;
+            font-size: 12px;
+            color: var(--dim);
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .footer-inner {
+                flex-direction: row;
+            }
+        }
+
+        .link-btn {
+            color: var(--muted);
+            text-decoration: underline;
+            font-size: 12px;
+        }
+
+        .link-btn:hover {
+            color: var(--emerald-hover);
+        }
+    </style>
+</head>
+<body>
+<div class="page-shell">
+
+    <!-- ВЕРХНЯЯ НАВИГАЦИЯ -->
+    <header class="header">
+        <div class="container header-inner">
+            <div onclick="setTab('catalog')" class="brand">
+                <div class="brand-mark" id="logoIcon"></div>
+                <span class="brand-title">SWAP<span>X</span></span>
+                <span class="pill-zero">0 ₽ • Только обмен</span>
+            </div>
+
+            <div class="search-wrap">
+                <span class="search-icon" id="searchIconDesktop"></span>
+                <input type="text" id="searchInput" oninput="renderItems()" placeholder="Найти вещь, услугу или запрос..." class="input search-input">
+            </div>
+
+            <div class="nav-actions" id="navActions"></div>
+        </div>
+
+        <div class="search-mobile">
+            <div style="position: relative;">
+                <span class="search-icon" id="searchIconMobile"></span>
+                <input type="text" id="searchInputMobile" oninput="syncSearch(this.value)" placeholder="Поиск по каталогу обмена..." class="input search-input">
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main class="main">
+        <div class="container">
+
+            <!-- ВКЛАДКА 1: КАТАЛОГ -->
+            <section id="tab-catalog" class="stack-lg">
+                <div class="hero">
+                    <div>
+                        <div class="hero-status">
+                            <span class="online-dot"></span>
+                            <span>Сейчас онлайн: 148 участников • Без валюты и комиссий</span>
+                        </div>
+                        <h1 class="hero-title">Меняй вещи и навыки напрямую.</h1>
+                        <p class="hero-sub">Изучай фото лотов, проверяй отзывы участников и предлагай встречный обмен в два клика.</p>
+                    </div>
+                    <button type="button" onclick="handleCreateLotClick()" class="btn btn-primary" style="padding: 13px 20px; font-size: 14px; flex-shrink: 0;">
+                        <span id="addLotBtnIcon"></span>
+                        <span>Разместить лот</span>
+                    </button>
+                </div>
+
+                <div class="filters-bar">
+                    <div class="cat-scroll" id="categoryFilters"></div>
+                    <div class="filter-selects">
+                        <select id="cityFilter" onchange="renderItems()" class="select filter-select">
+                            <option value="Все">Все города</option>
+                            <option value="Москва">Москва</option>
+                            <option value="Санкт-Петербург">Санкт-Петербург</option>
+                            <option value="Липецк">Липецк</option>
+                            <option value="Казань">Казань</option>
+                            <option value="Екатеринбург">Екатеринбург</option>
+                            <option value="Онлайн / РФ">Онлайн / РФ</option>
+                        </select>
+                        <select id="sortFilter" onchange="renderItems()" class="select filter-select">
+                            <option value="newest">Сначала свежие</option>
+                            <option value="rating">По рейтингу продавца</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="itemsGrid" class="grid-3"></div>
+            </section>
+
+            <!-- ВКЛАДКА 2: ИЗБРАННОЕ -->
+            <section id="tab-favorites" class="hidden stack-md">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">
+                            <span id="favHeadingIcon"></span>
+                            <span>Избранные лоты</span>
+                        </h2>
+                        <p class="section-sub">Сохранены для возможного бартера</p>
+                    </div>
+                    <button onclick="setTab('catalog')" class="btn btn-ghost" style="color: var(--emerald-hover); gap: 6px;">
+                        <span id="backFromFavIcon"></span>
+                        <span>Вернуться в ленту</span>
+                    </button>
+                </div>
+                <div id="favoritesGrid" class="grid-3"></div>
+            </section>
+
+            <!-- ВКЛАДКА 3: ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ -->
+            <section id="tab-user-page" class="hidden stack-lg">
+                <button onclick="setTab('catalog')" class="btn btn-ghost" style="gap: 6px; padding-left: 0;">
+                    <span id="backFromUserIcon"></span>
+                    <span>Назад в каталог</span>
+                </button>
+
+                <div id="publicProfileHeader" class="panel"></div>
+
+                <div class="profile-layout">
+                    <div class="stack-md">
+                        <h3 class="sub-heading">
+                            <span id="userItemsIcon"></span>
+                            <span>Активные лоты пользователя</span>
+                        </h3>
+                        <div id="publicUserItems" class="grid-2"></div>
+                    </div>
+
+                    <div class="stack-md">
+                        <h3 class="sub-heading">
+                            <span id="userReviewsIcon"></span>
+                            <span>Отзывы (<span id="publicReviewsCount">0</span>)</span>
+                        </h3>
+
+                        <form onsubmit="submitReview(event)" class="panel stack-sm" style="padding: 16px;">
+                            <input type="hidden" id="reviewTargetEmail">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                                <span style="font-size: 12px; font-weight: 600; color: #d1d5db;">Оценить обмен:</span>
+                                <select id="reviewStars" class="select" style="width: auto; padding: 5px 10px; font-size: 12px; font-weight: 700; color: var(--amber);">
+                                    <option value="5">5.0 — Отлично</option>
+                                    <option value="4">4.0 — Хорошо</option>
+                                    <option value="3">3.0 — Нормально</option>
+                                </select>
+                            </div>
+                            <input type="text" id="reviewDealItem" required placeholder="Предмет обмена (напр: Геймпад на клаву)" class="input" style="font-size: 12px; padding: 9px 12px;">
+                            <textarea id="reviewText" rows="2" required placeholder="Поделитесь впечатлениями о сделке..." class="textarea" style="font-size: 12px; padding: 9px 12px;"></textarea>
+                            <button type="submit" class="btn btn-secondary" style="width: 100%; font-size: 12px;">Опубликовать отзыв</button>
+                        </form>
+
+                        <div id="publicUserReviews" class="stack-sm"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ВКЛАДКА 4: МОЙ КАБИНЕТ -->
+            <section id="tab-profile" class="hidden stack-lg">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title" id="profileTitle">Мой кабинет</h2>
+                        <p class="section-sub">Управление лотами, предложениями и репутацией</p>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <button onclick="openPublicProfile(currentUser.email)" class="btn btn-secondary">
+                            <span id="pubProfileBtnIcon"></span>
+                            <span>Публичный профиль</span>
+                        </button>
+                        <button onclick="handleCreateLotClick()" class="btn btn-primary">
+                            <span id="profileAddIcon"></span>
+                            <span>Новый лот</span>
+                        </button>
+                        <button onclick="logout()" class="btn btn-danger-ghost">
+                            <span id="logoutIcon"></span>
+                            <span>Выйти</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stack-sm">
+                    <h3 class="sub-heading">
+                        <span id="offersHeadingIcon"></span>
+                        <span>Предложения обмена</span>
+                        <span id="offersBadge" class="badge-count" style="background: rgba(16, 185, 129, 0.18); color: var(--emerald-hover);">0</span>
+                    </h3>
+                    <div id="offersList" class="grid-2"></div>
+                </div>
+
+                <div class="stack-sm" style="padding-top: 8px;">
+                    <h3 class="sub-heading">
+                        <span id="myLotsHeadingIcon"></span>
+                        <span>Мои активные лоты</span>
+                    </h3>
+                    <div id="myItemsGrid" class="grid-3"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ПОДВАЛ -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span>SWAPX — Платформа прямого бартера без денег и комиссий.</span>
+            <button onclick="resetDemoData()" class="link-btn">Сбросить демо-данные</button>
+        </div>
+    </footer>
+
+    <!-- МОДАЛКА 1: ВХОД / РЕГИСТРАЦИЯ -->
+    <div id="authModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <button onclick="closeModal('authModal')" class="modal-close" aria-label="Закрыть"></button>
+
+            <div class="auth-tabs">
+                <button id="tabLoginBtn" onclick="switchAuthMode('login')" class="auth-tab active">Вход</button>
+                <button id="tabRegBtn" onclick="switchAuthMode('register')" class="auth-tab">Регистрация</button>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuth(event)" class="stack-md">
+                <div id="regNameField" class="hidden">
+                    <label class="field-label">Имя или никнейм</label>
+                    <input type="text" id="authName" placeholder="Например: Максим" class="input">
+                </div>
+                <div id="regCityField" class="hidden">
+                    <label class="field-label">Город</label>
+                    <input type="text" id="authCity" placeholder="Москва, Липецк, СПб..." class="input">
+                </div>
+                <div>
+                    <label class="field-label">Email или логин</label>
+                    <input type="text" id="authEmail" required placeholder="user@swapx.ru" class="input">
+                </div>
+                <div>
+                    <label class="field-label">Пароль</label>
+                    <input type="password" id="authPass" required placeholder="••••••••" class="input">
+                </div>
+                <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width: 100%; padding: 11px;">Войти в аккаунт</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА 2: ДОБАВИТЬ ЛОТ -->
+    <div id="addModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <button onclick="closeModal('addModal')" class="modal-close" aria-label="Закрыть"></button>
+            <h3 style="margin: 0 0 16px; font-size: 20px; font-weight: 800; color: #ffffff;">Новый лот для бартера</h3>
+
+            <form onsubmit="handleAddItem(event)" class="stack-md">
+                <div>
+                    <label class="field-label">Фотография товара или услуги</label>
+                    <label class="upload-box">
+                        <img id="photoPreview" class="hidden" alt="Предпросмотр">
+                        <div id="photoPlaceholder" class="upload-hint">
+                            <span id="uploadPhotoIcon"></span>
+                            <span>Загрузить фото с устройства</span>
+                        </div>
+                        <input type="file" id="itemPhotoFile" accept="image/*" onchange="previewUploadedPhoto(event)" class="hidden">
+                    </label>
+                </div>
+
+                <div>
+                    <label class="field-label emerald">ОТДАЮ (название вещи или услуги)</label>
+                    <input type="text" id="itemTitle" required placeholder="Например: Геймпад DualSense или настройка ПК" class="input">
+                </div>
+
+                <div class="form-grid-2">
+                    <div>
+                        <label class="field-label">Категория</label>
+                        <select id="itemCategory" class="select">
+                            <option value="Электроника">Электроника</option>
+                            <option value="Игры и консоли">Игры и консоли</option>
+                            <option value="Услуги и навыки">Услуги и навыки</option>
+                            <option value="Хобби и спорт">Хобби и спорт</option>
+                            <option value="Одежда и стиль">Одежда и стиль</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label">Состояние / Формат</label>
+                        <select id="itemCondition" class="select">
+                            <option value="Как новое">Как новое</option>
+                            <option value="Хорошее (б/у)">Хорошее (б/у)</option>
+                            <option value="Новое в коробке">Новое в коробке</option>
+                            <option value="Услуга / Онлайн">Услуга / Онлайн</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label amber">ХОЧУ ВЗАМЕН</label>
+                    <input type="text" id="itemWant" required placeholder="Наушники, клавиатура или ваши варианты" class="input">
+                </div>
+
+                <div>
+                    <label class="field-label">Подробное описание</label>
+                    <textarea id="itemDesc" rows="2" required placeholder="Комплектация, нюансы, где удобно встретиться..." class="textarea"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">Опубликовать лот</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА 3: ПРЕДЛОЖИТЬ ОБМЕН -->
+    <div id="swapModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <button onclick="closeModal('swapModal')" class="modal-close" aria-label="Закрыть"></button>
+            <h3 style="margin: 0 0 14px; font-size: 20px; font-weight: 800; color: #ffffff;">Предложить бартер</h3>
+
+            <div class="target-preview">
+                <img id="targetItemImg" src="" alt="">
+                <div style="min-width: 0;">
+                    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--muted);">Вы хотите забрать:</div>
+                    <div id="targetItemTitle" style="font-size: 14px; font-weight: 700; color: var(--emerald-hover); margin-top: 2px;"></div>
+                    <div id="targetItemWant" style="font-size: 12px; color: var(--muted); margin-top: 3px;"></div>
+                </div>
+            </div>
+
+            <form onsubmit="submitSwapOffer(event)" class="stack-md">
+                <input type="hidden" id="targetItemId">
+                <div>
+                    <label class="field-label">Выберите свой лот для обмена:</label>
+                    <select id="myOfferSelect" class="select"></select>
+                </div>
+                <div>
+                    <label class="field-label">Или опишите встречное предложение текстом:</label>
+                    <input type="text" id="customOfferText" placeholder="Например: Могу отдать RTX 4060 или сделать сайт" class="input">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">
+                    <span>Отправить предложение</span>
+                    <span id="swapSubmitIcon"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА 4: ДЕТАЛИ ЛОТА -->
+    <div id="detailModal" class="modal-backdrop hidden">
+        <div id="detailContent" class="modal-card wide"></div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden"></div>
+
+</div>
+
+<script>
+    // Встроенные SVG-иконки (не зависят от внешних скриптов)
+    const ICONS = {
+        swap: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>',
+        swapSm: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>',
+        search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+        plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+        heart: function(filled, colorClass) {
+            return '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (filled ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="' + (colorClass || '') + '"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+        },
+        star: function(filled) {
+            return '<svg width="13" height="13" viewBox="0 0 24 24" fill="' + (filled ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+        },
+        pin: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+        back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+        chevronRight: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+        close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+        package: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/></svg>',
+        eye: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+        logout: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>',
+        layers: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+        upload: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><line x1="16" x2="22" y1="5" y2="5"/><line x1="19" x2="19" y1="2" y2="8"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+        check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+        clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        msg: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        verified: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>',
+        info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+    };
+
+    // Встроенные SVG-обложки для демо-лотов и категорий (мгновенно грузятся без сети и без VPN)
+    function makeArtworkDataUrl(title, subtitle, c1, c2, accent) {
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">' +
+            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="' + c1 + '"/>' +
+            '<stop offset="100%" stop-color="' + c2 + '"/>' +
+            '</linearGradient></defs>' +
+            '<rect width="800" height="450" fill="url(#g)"/>' +
+            '<circle cx="660" cy="95" r="160" fill="' + accent + '" opacity="0.14"/>' +
+            '<circle cx="130" cy="390" r="190" fill="' + accent + '" opacity="0.09"/>' +
+            '<rect x="44" y="44" width="712" height="362" rx="24" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>' +
+            '<rect x="76" y="84" width="170" height="36" rx="18" fill="rgba(255,255,255,0.1)"/>' +
+            '<text x="161" y="108" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="700" letter-spacing="1.2">SWAPX BARTER</text>' +
+            '<text x="76" y="210" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="38" font-weight="800">' + escapeXml(title) + '</text>' +
+            '<text x="76" y="258" fill="rgba(255,255,255,0.78)" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="500">' + escapeXml(subtitle) + '</text>' +
+            '</svg>';
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function escapeXml(str) {
+        return String(str).replace(/[<>&'"]/g, function(ch) {
+            return { '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[ch];
+        });
+    }
+
+    const CATEGORY_FALLBACK_IMAGES = {
+        "Электроника": makeArtworkDataUrl("Электроника и гаджеты", "Прямой обмен техникой без доплаты рублями", "#0f172a", "#1e293b", "#10b981"),
+        "Игры и консоли": makeArtworkDataUrl("Игры и консоли", "Обмен консолями, девайсами и аксессуарами", "#131126", "#1f1b4d", "#38bdf8"),
+        "Услуги и навыки": makeArtworkDataUrl("Услуги и навыки", "Код, дизайн, сборка и работа за полезные вещи", "#0c2324", "#11383a", "#2dd4bf"),
+        "Хобби и спорт": makeArtworkDataUrl("Хобби и спорт", "Инструменты, инвентарь и творческие комплекты", "#24170c", "#3b2412", "#f59e0b"),
+        "Одежда и стиль": makeArtworkDataUrl("Одежда и стиль", "Вещи, обувь и аксессуары из рук в руки", "#26111b", "#3d1829", "#fb7185")
+    };
+
+    const DEFAULT_USERS = {
+        "artem@demo.ru": {
+            email: "artem@demo.ru", name: "Артём", city: "Москва",
+            bio: "Собираю кастомные ПК и меняюсь консолями. Только личная встреча или СДЭК.",
+            joined: "На SWAPX с 2025 г.", swapsCount: 14, isBot: true,
+            reviews: [
+                { author: "Макс", stars: 5, deal: "PS4 Pro на монитор LG", text: "Встретились у метро, всё проверили на месте. Артём красавчик, всё честно!", date: "3 дня назад" },
+                { author: "Игорь", stars: 5, deal: "Оперативка DDR5 на геймпад", text: "Отправил СДЭКом в тот же день, упаковал на совесть.", date: "2 недели назад" }
+            ]
+        },
+        "dima@demo.ru": {
+            email: "dima@demo.ru", name: "Дмитрий", city: "Онлайн / РФ",
+            bio: "Python-разработчик. Пишу ботов, парсеры и лендинги в обмен на полезные гаджеты.",
+            joined: "На SWAPX с 2026 г.", swapsCount: 9, isBot: true,
+            reviews: [
+                { author: "Алина", stars: 5, deal: "Сайт-портфолио на миди-клавиатуру", text: "Сделал сайт за 2 вечера, все правки внёс без проблем. Рекомендую!", date: "5 дней назад" },
+                { author: "Сергей", stars: 4, deal: "Парсер на катушки пластика", text: "Код рабочий, всё супер, чуть задержался по срокам на пару часов.", date: "3 недели назад" }
+            ]
+        },
+        "alina@demo.ru": {
+            email: "alina@demo.ru", name: "Алина", city: "Санкт-Петербург",
+            bio: "Занимаюсь музыкой и графическим дизайном. Люблю давать вещам вторую жизнь.",
+            joined: "На SWAPX с 2025 г.", swapsCount: 11, isBot: true,
+            reviews: [
+                { author: "Артём", stars: 5, deal: "Обложка трека на веб-камеру", text: "Очень крутой стиль, договорились за 5 минут.", date: "1 неделю назад" }
+            ]
+        },
+        "igor@demo.ru": {
+            email: "igor@demo.ru", name: "Игорь", city: "Липецк",
+            bio: "Фанат кастомных клавиатур и автосимов. В Липецке готов встретиться в любом районе.",
+            joined: "На SWAPX с 2026 г.", swapsCount: 6, isBot: true,
+            reviews: [
+                { author: "Денис", stars: 5, deal: "Свитчи Gateron на коврик", text: "Земляку респект, всё чётко как в описании.", date: "4 дня назад" }
+            ]
+        },
+        "max@demo.ru": {
+            email: "max@demo.ru", name: "Макс", city: "Казань",
+            bio: "Сникерхед и коллекционер винила.",
+            joined: "На SWAPX с 2025 г.", swapsCount: 8, isBot: true,
+            reviews: [
+                { author: "Алина", stars: 5, deal: "Пластинка Daft Punk на худи", text: "Оригинал, состояние идеальное.", date: "6 дней назад" }
+            ]
+        },
+        "sergey@demo.ru": {
+            email: "sergey@demo.ru", name: "Сергей", city: "Екатеринбург",
+            bio: "Мастерская 3D-печати и ремонта электроники. Напечатаю что угодно за расходники.",
+            joined: "На SWAPX с 2025 г.", swapsCount: 22, isBot: true,
+            reviews: [
+                { author: "Дмитрий", stars: 5, deal: "Корпус для Raspberry Pi на SSD", text: "Качество печати топ, слои почти не видны!", date: "2 дня назад" },
+                { author: "Игорь", stars: 5, deal: "Кейкапы на старый БП", text: "Выручил, сделал быстрее магазина.", date: "1 месяц назад" }
+            ]
+        }
+    };
+
+    const DEFAULT_ITEMS = [
+        {
+            id: 101,
+            title: "Steam Deck 512GB (DualBoot Windows + SteamOS)",
+            want: "Видеокарта уровня RTX 4060/5060 или игровой монитор",
+            desc: "В идеальном состоянии, родной чехол, зарядка и карта памяти на 256 ГБ в подарок. Обмен строго без денег.",
+            category: "Игры и консоли",
+            condition: "Как новое",
+            image: makeArtworkDataUrl("Steam Deck 512GB", "DualBoot Windows + SteamOS • Полный комплект", "#111827", "#1e1b4b", "#38bdf8"),
+            ownerEmail: "artem@demo.ru",
+            createdAt: "Сегодня, 14:20"
+        },
+        {
+            id: 102,
+            title: "Разработка сайта или Telegram-бота на Python",
+            want: "AirPods Pro, механическая клавиатура или студийный микрофон",
+            desc: "Напишу бот-автоматизацию, парсер или современный сайт под ключ. Покажу портфолио перед стартом.",
+            category: "Услуги и навыки",
+            condition: "Услуга / Онлайн",
+            image: makeArtworkDataUrl("Python / Боты / Сайты", "Разработка под ключ за девайсы и технику", "#0b1f24", "#133b42", "#10b981"),
+            ownerEmail: "dima@demo.ru",
+            createdAt: "Сегодня, 12:05"
+        },
+        {
+            id: 103,
+            title: "Электрогитара Fender Stratocaster + комбик",
+            want: "Графический планшет Wacom, велосипед или студийные мониторы",
+            desc: "Струны свежие, гриф ровный, не фонит. Отличный комплект для дома и записи.",
+            category: "Хобби и спорт",
+            condition: "Хорошее (б/у)",
+            image: makeArtworkDataUrl("Fender Stratocaster", "Электрогитара + комбик • Готова к игре", "#24160c", "#422712", "#fbbf24"),
+            ownerEmail: "alina@demo.ru",
+            createdAt: "Вчера, 19:40"
+        },
+        {
+            id: 104,
+            title: "Кастомная механика Keychron K2 (Red Switches)",
+            want: "Беспроводная мышь Logitech G Pro X или геймпад DualSense",
+            desc: "Смазаны свитчи и стабилизаторы, PBT кейкапы, полный комплект с коробкой.",
+            category: "Электроника",
+            condition: "Как новое",
+            image: makeArtworkDataUrl("Keychron K2 Custom", "Red Switches • PBT кейкапы • Коробка", "#0f172a", "#16302b", "#34d399"),
+            ownerEmail: "igor@demo.ru",
+            createdAt: "Вчера, 16:15"
+        },
+        {
+            id: 105,
+            title: "Кроссовки Nike Dunk Low Retro (42.5 RU)",
+            want: "Худи оверсайз, городской рюкзак или виниловые пластинки",
+            desc: "Надевал пару раз в сухую погоду, не подошёл размер. Любые проверки на оригинальность.",
+            category: "Одежда и стиль",
+            condition: "Как новое",
+            image: makeArtworkDataUrl("Nike Dunk Low • 42.5 RU", "Оригинал • Состояние близкое к новому", "#26111b", "#45182d", "#fb7185"),
+            ownerEmail: "max@demo.ru",
+            createdAt: "2 дня назад"
+        },
+        {
+            id: 106,
+            title: "3D-печать корпусов и деталей на Bambu Lab",
+            want: "Катушки пластика PETG/PLA, паяльная станция или комплектующие ПК",
+            desc: "Печатаю детали с высокой точностью. Могу сам смоделировать корпус по вашим размерам.",
+            category: "Услуги и навыки",
+            condition: "Услуга / Онлайн",
+            image: makeArtworkDataUrl("3D-печать на заказ", "PETG / PLA / ABS • Моделирование по размерам", "#101827", "#1e293b", "#2dd4bf"),
+            ownerEmail: "sergey@demo.ru",
+            createdAt: "2 дня назад"
+        },
+        {
+            id: 107,
+            title: "Беспроводные наушники Sony WH-1000XM5",
+            want: "Электросамокат, экшн-камера или портативный монитор",
+            desc: "Идеальный шумодав, кейс и кабели в комплекте. Использовались аккуратно дома.",
+            category: "Электроника",
+            condition: "Как новое",
+            image: makeArtworkDataUrl("Sony WH-1000XM5", "Активный шумодав • Кейс и кабели в комплекте", "#111827", "#27272a", "#10b981"),
+            ownerEmail: "artem@demo.ru",
+            createdAt: "3 дня назад"
+        }
+    ];
+
+    const CATEGORIES = ["Все", "Электроника", "Игры и консоли", "Услуги и навыки", "Хобби и спорт", "Одежда и стиль"];
+
+    let currentUser = JSON.parse(localStorage.getItem('swapx_v5_user')) || null;
+    let usersDB = JSON.parse(localStorage.getItem('swapx_v5_usersDB')) || DEFAULT_USERS;
+    let items = JSON.parse(localStorage.getItem('swapx_v5_items')) || DEFAULT_ITEMS;
+    let offers = JSON.parse(localStorage.getItem('swapx_v5_offers')) || [];
+    let favorites = JSON.parse(localStorage.getItem('swapx_v5_favs')) || [];
+
+    let activeCategory = "Все";
+    let authMode = "login";
+    let pendingOpenAddModal = false;
+    let uploadedPhotoDataUrl = null;
+    let toastTimer = null;
+
+    function saveData() {
+        localStorage.setItem('swapx_v5_usersDB', JSON.stringify(usersDB));
+        localStorage.setItem('swapx_v5_items', JSON.stringify(items));
+        localStorage.setItem('swapx_v5_offers', JSON.stringify(offers));
+        localStorage.setItem('swapx_v5_favs', JSON.stringify(favorites));
+        if (currentUser) localStorage.setItem('swapx_v5_user', JSON.stringify(currentUser));
+        else localStorage.removeItem('swapx_v5_user');
+    }
+
+    function resetDemoData() {
+        localStorage.removeItem('swapx_v5_usersDB');
+        localStorage.removeItem('swapx_v5_items');
+        localStorage.removeItem('swapx_v5_offers');
+        location.reload();
+    }
+
+    function getUserRating(email) {
+        const u = usersDB[email];
+        if (!u || !u.reviews || u.reviews.length === 0) return { avg: "5.0", count: 0 };
+        const sum = u.reviews.reduce((acc, r) => acc + Number(r.stars), 0);
+        return { avg: (sum / u.reviews.length).toFixed(1), count: u.reviews.length };
+    }
+
+    function initStaticIcons() {
+        document.getElementById('logoIcon').innerHTML = ICONS.swap;
+        document.getElementById('searchIconDesktop').innerHTML = ICONS.search;
+        document.getElementById('searchIconMobile').innerHTML = ICONS.search;
+        document.getElementById('addLotBtnIcon').innerHTML = ICONS.plus;
+        document.getElementById('favHeadingIcon').innerHTML = ICONS.heart(true, '');
+        document.getElementById('backFromFavIcon').innerHTML = ICONS.back;
+        document.getElementById('backFromUserIcon').innerHTML = ICONS.back;
+        document.getElementById('userItemsIcon').innerHTML = ICONS.package;
+        document.getElementById('userReviewsIcon').innerHTML = ICONS.star(true);
+        document.getElementById('pubProfileBtnIcon').innerHTML = ICONS.eye;
+        document.getElementById('profileAddIcon').innerHTML = ICONS.plus;
+        document.getElementById('logoutIcon').innerHTML = ICONS.logout;
+        document.getElementById('offersHeadingIcon').innerHTML = ICONS.swap;
+        document.getElementById('myLotsHeadingIcon').innerHTML = ICONS.layers;
+        document.getElementById('uploadPhotoIcon').innerHTML = ICONS.upload;
+        document.getElementById('swapSubmitIcon').innerHTML = ICONS.swap;
+
+        document.querySelectorAll('.modal-close').forEach(function(btn) {
+            btn.innerHTML = ICONS.close;
+        });
+    }
+
+    function renderNav() {
+        const nav = document.getElementById('navActions');
+        const favCount = favorites.length;
+        const heartColor = favCount > 0 ? 'color: var(--rose);' : '';
+
+        if (currentUser) {
+            const incomingCount = offers.filter(o => o.targetOwnerEmail === currentUser.email && o.status === 'pending').length;
+            nav.innerHTML =
+                '<button onclick="setTab(\'catalog\')" class="btn-ghost" style="font-size:13px;">Лента</button>' +
+                '<button onclick="setTab(\'favorites\')" class="btn-ghost" style="display:inline-flex;align-items:center;gap:5px;font-size:13px;">' +
+                    '<span style="display:inline-flex;' + heartColor + '">' + ICONS.heart(favCount > 0, '') + '</span>' +
+                    (favCount > 0 ? '<span style="font-size:12px;font-weight:700;color:var(--emerald-hover);">(' + favCount + ')</span>' : '') +
+                '</button>' +
+                '<button onclick="setTab(\'profile\')" class="user-chip">' +
+                    '<span class="online-dot"></span>' +
+                    '<span>' + escapeXml(currentUser.name) + '</span>' +
+                    (incomingCount > 0 ? '<span class="badge-count">' + incomingCount + '</span>' : '') +
+                '</button>';
+        } else {
+            nav.innerHTML =
+                '<button onclick="setTab(\'favorites\')" class="btn-ghost" style="display:inline-flex;align-items:center;gap:4px;">' +
+                    '<span style="display:inline-flex;' + heartColor + '">' + ICONS.heart(favCount > 0, '') + '</span>' +
+                    (favCount > 0 ? '<span style="font-size:12px;font-weight:700;">' + favCount + '</span>' : '') +
+                '</button>' +
+                '<button onclick="openAuthModal(\'login\')" class="btn-ghost" style="font-size:13px;">Войти</button>' +
+                '<button onclick="openAuthModal(\'register\')" class="btn btn-primary">Регистрация</button>';
+        }
+    }
+
+    function setTab(tab) {
+        ['catalog', 'favorites', 'user-page', 'profile'].forEach(function(t) {
+            document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+        if (tab === 'profile') renderProfile();
+        if (tab === 'catalog') renderItems();
+        if (tab === 'favorites') renderFavorites();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleCreateLotClick() {
+        if (!currentUser) {
+            pendingOpenAddModal = true;
+            openAuthModal('register');
+            showToast("Зарегистрируйтесь за 5 секунд, чтобы выложить лот");
+            return;
+        }
+        uploadedPhotoDataUrl = null;
+        document.getElementById('photoPreview').classList.add('hidden');
+        document.getElementById('photoPlaceholder').classList.remove('hidden');
+        document.getElementById('addModal').classList.remove('hidden');
+    }
+
+    function previewUploadedPhoto(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            uploadedPhotoDataUrl = evt.target.result;
+            const img = document.getElementById('photoPreview');
+            img.src = uploadedPhotoDataUrl;
+            img.classList.remove('hidden');
+            document.getElementById('photoPlaceholder').classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function renderCategories() {
+        const container = document.getElementById('categoryFilters');
+        container.innerHTML = CATEGORIES.map(function(cat) {
+            return '<button onclick="selectCategory(\'' + cat + '\')" class="cat-btn ' + (activeCategory === cat ? 'active' : '') + '">' + cat + '</button>';
+        }).join('');
+    }
+
+    function selectCategory(cat) {
+        activeCategory = cat;
+        renderCategories();
+        renderItems();
+    }
+
+    function syncSearch(val) {
+        document.getElementById('searchInput').value = val;
+        renderItems();
+    }
+
+    function toggleFavorite(e, itemId) {
+        e.stopPropagation();
+        if (favorites.includes(itemId)) {
+            favorites = favorites.filter(id => id !== itemId);
+            showToast("Убрано из избранного");
+        } else {
+            favorites.push(itemId);
+            showToast("Добавлено в избранное");
+        }
+        saveData();
+        renderNav();
+        renderItems();
+        if (!document.getElementById('tab-favorites').classList.contains('hidden')) renderFavorites();
+    }
+
+    function buildItemCard(item) {
+        const owner = usersDB[item.ownerEmail] || { name: "Участник", city: "РФ", swapsCount: 0 };
+        const rating = getUserRating(item.ownerEmail);
+        const isMine = currentUser && item.ownerEmail === currentUser.email;
+        const isFav = favorites.includes(item.id);
+        const imgSrc = item.image || CATEGORY_FALLBACK_IMAGES[item.category] || CATEGORY_FALLBACK_IMAGES["Электроника"];
+
+        return '<div onclick="openItemDetail(' + item.id + ')" class="card clickable">' +
+            '<div>' +
+                '<div class="card-media">' +
+                    '<img src="' + imgSrc + '" alt="' + escapeXml(item.title) + '">' +
+                    '<div class="media-overlay"></div>' +
+                    '<div class="media-top-left"><span class="tag-dark">' + escapeXml(item.category) + '</span></div>' +
+                    '<button onclick="toggleFavorite(event, ' + item.id + ')" title="В избранное" class="fav-btn" style="' + (isFav ? 'color: var(--rose);' : '') + '">' + ICONS.heart(isFav, '') + '</button>' +
+                    '<span class="condition-badge">' + escapeXml(item.condition || 'Хорошее') + '</span>' +
+                '</div>' +
+                '<div class="card-body">' +
+                    '<span class="label-give">Отдаёт</span>' +
+                    '<h3 class="card-title">' + escapeXml(item.title) + '</h3>' +
+                    '<p class="card-desc">' + escapeXml(item.desc) + '</p>' +
+                    '<div class="want-box">' +
+                        '<div class="want-head">' + ICONS.swapSm + '<span>Хочет взамен</span></div>' +
+                        '<p class="want-text">' + escapeXml(item.want) + '</p>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="card-footer">' +
+                '<div onclick="event.stopPropagation(); openPublicProfile(\'' + item.ownerEmail + '\')" class="owner-box">' +
+                    '<div class="avatar-sm">' + escapeXml(owner.name[0]) + '</div>' +
+                    '<div style="min-width:0;">' +
+                        '<div class="owner-name">' +
+                            '<span class="owner-name-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeXml(owner.name) + '</span>' +
+                            '<span class="rating-inline">' + ICONS.star(true) + ' ' + rating.avg + '</span>' +
+                        '</div>' +
+                        '<div class="city-inline">' + ICONS.pin + '<span>' + escapeXml(owner.city) + '</span></div>' +
+                    '</div>' +
+                '</div>' +
+                (isMine
+                    ? '<span class="mine-tag">Ваш лот</span>'
+                    : '<button onclick="event.stopPropagation(); openSwapModal(' + item.id + ')" class="btn btn-primary" style="padding:8px 14px;font-size:12px;">Обменять</button>') +
+            '</div>' +
+        '</div>';
+    }
+
+    function renderItems() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const city = document.getElementById('cityFilter').value;
+        const sort = document.getElementById('sortFilter').value;
+        const grid = document.getElementById('itemsGrid');
+
+        let filtered = items.filter(function(item) {
+            const owner = usersDB[item.ownerEmail] || { city: "РФ" };
+            const matchCat = activeCategory === "Все" || item.category === activeCategory;
+            const matchCity = city === "Все" || owner.city === city;
+            const matchQuery = item.title.toLowerCase().includes(query) ||
+                item.want.toLowerCase().includes(query) ||
+                item.desc.toLowerCase().includes(query);
+            return matchCat && matchCity && matchQuery;
+        });
+
+        if (sort === "rating") {
+            filtered.sort((a, b) => Number(getUserRating(b.ownerEmail).avg) - Number(getUserRating(a.ownerEmail).avg));
+        }
+
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div class="empty-box">По этим фильтрам пока пусто. Попробуйте выбрать «Все города» или добавьте свой лот.</div>';
+            return;
+        }
+
+        grid.innerHTML = filtered.map(buildItemCard).join('');
+    }
+
+    function renderFavorites() {
+        const grid = document.getElementById('favoritesGrid');
+        const favItems = items.filter(i => favorites.includes(i.id));
+        grid.innerHTML = favItems.length
+            ? favItems.map(buildItemCard).join('')
+            : '<p class="empty-inline">В избранном пока пусто. Нажимайте на иконку сердца на карточках, чтобы сохранить их сюда.</p>';
+    }
+
+    function openItemDetail(itemId) {
+        const item = items.find(i => i.id === itemId);
+        if (!item) return;
+        const owner = usersDB[item.ownerEmail] || { name: "Участник", city: "РФ", swapsCount: 0 };
+        const rating = getUserRating(item.ownerEmail);
+        const isMine = currentUser && item.ownerEmail === currentUser.email;
+        const imgSrc = item.image || CATEGORY_FALLBACK_IMAGES[item.category];
+
+        document.getElementById('detailContent').innerHTML =
+            '<div style="position:relative;height:240px;width:100%;background:var(--surface-2);">' +
+                '<img src="' + imgSrc + '" alt="' + escapeXml(item.title) + '" style="width:100%;height:100%;object-fit:cover;display:block;">' +
+                '<button onclick="closeModal(\'detailModal\')" class="modal-close" aria-label="Закрыть">' + ICONS.close + '</button>' +
+                '<div style="position:absolute;bottom:12px;left:20px;display:flex;flex-wrap:wrap;gap:8px;">' +
+                    '<span class="tag-dark">' + escapeXml(item.category) + '</span>' +
+                    '<span class="condition-badge" style="position:static;">' + escapeXml(item.condition || 'Хорошее') + '</span>' +
+                '</div>' +
+            '</div>' +
+            '<div style="padding:22px;" class="stack-md">' +
+                '<div>' +
+                    '<span class="label-give">Отдаёт</span>' +
+                    '<h3 style="margin:4px 0 0;font-size:22px;font-weight:800;color:#ffffff;">' + escapeXml(item.title) + '</h3>' +
+                '</div>' +
+                '<p style="margin:0;font-size:14px;color:#d1d5db;">' + escapeXml(item.desc) + '</p>' +
+                '<div class="want-box" style="padding:14px;">' +
+                    '<div class="want-head">' + ICONS.swapSm + '<span>Хочет получить взамен</span></div>' +
+                    '<p class="want-text" style="font-size:14px;margin-top:5px;">' + escapeXml(item.want) + '</p>' +
+                '</div>' +
+                '<div onclick="closeModal(\'detailModal\'); openPublicProfile(\'' + item.ownerEmail + '\')" class="owner-link-card">' +
+                    '<div class="owner-box">' +
+                        '<div class="avatar-sm" style="width:40px;height:40px;font-size:15px;">' + escapeXml(owner.name[0]) + '</div>' +
+                        '<div>' +
+                            '<div class="owner-name" style="font-size:14px;">' +
+                                '<span>' + escapeXml(owner.name) + '</span>' +
+                                '<span class="rating-inline">' + ICONS.star(true) + ' ' + rating.avg + ' (' + rating.count + ')</span>' +
+                            '</div>' +
+                            '<div style="font-size:12px;color:var(--muted);margin-top:2px;">' + escapeXml(owner.city) + ' • Обменов: ' + (owner.swapsCount || 0) + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--emerald-hover);">Профиль ' + ICONS.chevronRight + '</span>' +
+                '</div>' +
+                (!isMine
+                    ? '<button onclick="closeModal(\'detailModal\'); openSwapModal(' + item.id + ')" class="btn btn-primary" style="width:100%;padding:12px;"><span>Предложить бартер</span>' + ICONS.swap + '</button>'
+                    : '') +
+            '</div>';
+
+        document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function openPublicProfile(email) {
+        const user = usersDB[email];
+        if (!user) return;
+        const rating = getUserRating(email);
+        const userItems = items.filter(i => i.ownerEmail === email);
+
+        document.getElementById('publicProfileHeader').innerHTML =
+            '<div class="profile-banner">' +
+                '<div class="avatar-lg">' + escapeXml(user.name[0]) + '</div>' +
+                '<div style="min-width:0;flex:1;">' +
+                    '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+                        '<h2 style="margin:0;font-size:22px;font-weight:800;color:#ffffff;">' + escapeXml(user.name) + '</h2>' +
+                        '<span class="badge-rating">' + ICONS.star(true) + ' ' + rating.avg + ' (' + rating.count + ' отзывов)</span>' +
+                        '<span class="badge-verified">' + ICONS.verified + ' Проверенный участник</span>' +
+                    '</div>' +
+                    '<p style="margin:8px 0 0;font-size:14px;color:#d1d5db;max-width:680px;">' + escapeXml(user.bio || '') + '</p>' +
+                    '<div class="profile-meta">' +
+                        '<span>' + ICONS.pin + ' <strong style="color:#e5e7eb;">' + escapeXml(user.city) + '</strong></span>' +
+                        '<span>' + ICONS.swapSm + ' Обменов: <strong style="color:var(--emerald-hover);">' + (user.swapsCount || 0) + '</strong></span>' +
+                        '<span>' + escapeXml(user.joined || 'На SWAPX с 2026 г.') + '</span>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+
+        document.getElementById('publicUserItems').innerHTML = userItems.length
+            ? userItems.map(buildItemCard).join('')
+            : '<p class="empty-inline">У пользователя сейчас нет активных лотов.</p>';
+
+        document.getElementById('reviewTargetEmail').value = email;
+        renderUserReviews(email);
+        setTab('user-page');
+    }
+
+    function renderUserReviews(email) {
+        const user = usersDB[email];
+        const reviews = (user && user.reviews) ? user.reviews : [];
+        document.getElementById('publicReviewsCount').innerText = reviews.length;
+
+        document.getElementById('publicUserReviews').innerHTML = reviews.length
+            ? reviews.map(function(r) {
+                return '<div class="review-card">' +
+                    '<div class="review-top">' +
+                        '<span class="review-author">' + escapeXml(r.author) + '</span>' +
+                        '<span class="rating-inline">' + ICONS.star(true) + ' ' + Number(r.stars).toFixed(1) + '</span>' +
+                    '</div>' +
+                    '<div class="review-deal">Обмен: ' + escapeXml(r.deal) + '</div>' +
+                    '<p class="review-text">' + escapeXml(r.text) + '</p>' +
+                    '<div class="review-date">' + escapeXml(r.date || 'Недавно') + '</div>' +
+                '</div>';
+            }).join('')
+            : '<p class="empty-inline">Пока нет отзывов.</p>';
+    }
+
+    function submitReview(e) {
+        e.preventDefault();
+        if (!currentUser) {
+            openAuthModal('register');
+            showToast("Войдите в аккаунт, чтобы оставить отзыв");
+            return;
+        }
+        const targetEmail = document.getElementById('reviewTargetEmail').value;
+        if (targetEmail === currentUser.email) {
+            showToast("Нельзя оставить отзыв самому себе");
+            return;
+        }
+        const stars = Number(document.getElementById('reviewStars').value);
+        const deal = document.getElementById('reviewDealItem').value.trim();
+        const text = document.getElementById('reviewText').value.trim();
+
+        if (!usersDB[targetEmail].reviews) usersDB[targetEmail].reviews = [];
+        usersDB[targetEmail].reviews.unshift({
+            author: currentUser.name,
+            stars: stars,
+            deal: deal,
+            text: text,
+            date: "Только что"
+        });
+
+        saveData();
+        e.target.reset();
+        openPublicProfile(targetEmail);
+        showToast("Отзыв опубликован");
+    }
+
+    function openAuthModal(mode) {
+        switchAuthMode(mode);
+        document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function switchAuthMode(mode) {
+        authMode = mode;
+        const isReg = mode === 'register';
+        document.getElementById('regNameField').classList.toggle('hidden', !isReg);
+        document.getElementById('regCityField').classList.toggle('hidden', !isReg);
+        document.getElementById('authSubmitBtn').innerText = isReg ? 'Создать аккаунт' : 'Войти в аккаунт';
+        document.getElementById('tabLoginBtn').classList.toggle('active', !isReg);
+        document.getElementById('tabRegBtn').classList.toggle('active', isReg);
+    }
+
+    function handleAuth(e) {
+        e.preventDefault();
+        const email = document.getElementById('authEmail').value.trim().toLowerCase();
+        const nameInput = document.getElementById('authName').value.trim();
+        const cityInput = document.getElementById('authCity').value.trim();
+
+        if (!usersDB[email]) {
+            usersDB[email] = {
+                email: email,
+                name: nameInput || email.split('@')[0],
+                city: cityInput || "Москва",
+                bio: "Участник бартер-сообщества SWAPX.",
+                joined: "На SWAPX с 2026 г.",
+                swapsCount: 0,
+                isBot: false,
+                reviews: []
+            };
+        }
+
+        currentUser = usersDB[email];
+        saveData();
+        closeModal('authModal');
+        renderNav();
+        renderItems();
+        showToast("Добро пожаловать, " + currentUser.name);
+
+        if (pendingOpenAddModal) {
+            pendingOpenAddModal = false;
+            uploadedPhotoDataUrl = null;
+            document.getElementById('photoPreview').classList.add('hidden');
+            document.getElementById('photoPlaceholder').classList.remove('hidden');
+            document.getElementById('addModal').classList.remove('hidden');
+        }
+    }
+
+    function logout() {
+        currentUser = null;
+        saveData();
+        setTab('catalog');
+        renderNav();
+        renderItems();
+        showToast("Вы вышли из аккаунта");
+    }
+
+    function handleAddItem(e) {
+        e.preventDefault();
+        if (!currentUser) return;
+        const category = document.getElementById('itemCategory').value;
+        items.unshift({
+            id: Date.now(),
+            title: document.getElementById('itemTitle').value.trim(),
+            category: category,
+            condition: document.getElementById('itemCondition').value,
+            image: uploadedPhotoDataUrl || CATEGORY_FALLBACK_IMAGES[category],
+            want: document.getElementById('itemWant').value.trim(),
+            desc: document.getElementById('itemDesc').value.trim(),
+            ownerEmail: currentUser.email,
+            createdAt: "Только что"
+        });
+        saveData();
+        e.target.reset();
+        uploadedPhotoDataUrl = null;
+        closeModal('addModal');
+        setTab('catalog');
+        renderItems();
+        showToast("Лот опубликован в ленте");
+    }
+
+    function openSwapModal(itemId) {
+        if (!currentUser) {
+            openAuthModal('register');
+            showToast("Зарегистрируйтесь, чтобы предложить бартер");
+            return;
+        }
+        const item = items.find(i => i.id === itemId);
+        document.getElementById('targetItemId').value = item.id;
+        document.getElementById('targetItemTitle').innerText = item.title;
+        document.getElementById('targetItemWant').innerText = "Владелец хочет: " + item.want;
+        document.getElementById('targetItemImg').src = item.image || CATEGORY_FALLBACK_IMAGES[item.category];
+
+        const myItems = items.filter(i => i.ownerEmail === currentUser.email);
+        const select = document.getElementById('myOfferSelect');
+        select.innerHTML = myItems.length
+            ? '<option value="">-- Выбрать из моих лотов --</option>' + myItems.map(i => '<option value="' + escapeXml(i.title) + '">' + escapeXml(i.title) + '</option>').join('')
+            : '<option value="">У вас пока нет своих лотов — опишите ниже</option>';
+        document.getElementById('swapModal').classList.remove('hidden');
+    }
+
+    function submitSwapOffer(e) {
+        e.preventDefault();
+        const targetId = Number(document.getElementById('targetItemId').value);
+        const targetItem = items.find(i => i.id === targetId);
+        const targetOwner = usersDB[targetItem.ownerEmail];
+        const offeredThing = document.getElementById('customOfferText').value.trim() || document.getElementById('myOfferSelect').value;
+        if (!offeredThing) {
+            showToast("Выберите свой лот или опишите предложение");
+            return;
+        }
+
+        const newOffer = {
+            id: Date.now(),
+            targetItemTitle: targetItem.title,
+            targetOwnerEmail: targetItem.ownerEmail,
+            targetOwnerName: targetOwner ? targetOwner.name : "Участник",
+            senderName: currentUser.name,
+            senderEmail: currentUser.email,
+            offeredThing: offeredThing,
+            status: 'pending',
+            botReply: null
+        };
+        offers.unshift(newOffer);
+        saveData();
+        document.getElementById('customOfferText').value = '';
+        closeModal('swapModal');
+        renderNav();
+        showToast("Предложение отправлено");
+
+        if (targetOwner && targetOwner.isBot) {
+            setTimeout(function() {
+                const offerToUpdate = offers.find(o => o.id === newOffer.id);
+                if (!offerToUpdate) return;
+                offerToUpdate.status = 'accepted';
+                offerToUpdate.botReply = "Привет! Отличное предложение (" + offeredThing + "), меня устраивает. Напишите мне в Telegram: @" + targetOwner.email.split('@')[0] + "_swap, договоримся о передаче.";
+                usersDB[targetOwner.email].swapsCount = (usersDB[targetOwner.email].swapsCount || 0) + 1;
+                saveData();
+                renderNav();
+                if (!document.getElementById('tab-profile').classList.contains('hidden')) renderProfile();
+                showToast(targetOwner.name + " принял ваш бартер. Проверьте кабинет.");
+            }, 3500);
+        }
+    }
+
+    function renderProfile() {
+        if (!currentUser) return;
+        document.getElementById('profileTitle').innerText = currentUser.name + " (" + currentUser.city + ")";
+
+        const myItems = items.filter(i => i.ownerEmail === currentUser.email);
+        document.getElementById('myItemsGrid').innerHTML = myItems.length
+            ? myItems.map(function(item) {
+                return '<div class="card">' +
+                    '<img src="' + (item.image || CATEGORY_FALLBACK_IMAGES[item.category]) + '" alt="' + escapeXml(item.title) + '" style="width:100%;height:140px;object-fit:cover;display:block;">' +
+                    '<div style="padding:14px;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+                            '<h4 style="margin:0;font-size:14px;font-weight:700;color:#ffffff;">' + escapeXml(item.title) + '</h4>' +
+                            '<button onclick="deleteItem(' + item.id + ')" style="font-size:12px;color:#f87171;flex-shrink:0;">Удалить</button>' +
+                        '</div>' +
+                        '<p style="margin:6px 0 0;font-size:12px;color:var(--amber);">Ищу: ' + escapeXml(item.want) + '</p>' +
+                    '</div>' +
+                '</div>';
+            }).join('')
+            : '<p class="empty-inline">У вас пока нет активных лотов.</p>';
+
+        const myOffers = offers.filter(o => o.targetOwnerEmail === currentUser.email || o.senderEmail === currentUser.email);
+        document.getElementById('offersBadge').innerText = myOffers.length;
+        document.getElementById('offersList').innerHTML = myOffers.length
+            ? myOffers.map(function(o) {
+                const isIncoming = o.targetOwnerEmail === currentUser.email;
+                const isAccepted = o.status === 'accepted';
+                return '<div class="offer-card">' +
+                    '<div class="offer-top">' +
+                        '<span class="offer-dir ' + (isIncoming ? 'in' : 'out') + '">' + (isIncoming ? 'Входящий от ' + escapeXml(o.senderName) : 'Для ' + escapeXml(o.targetOwnerName)) + '</span>' +
+                        '<span class="offer-status ' + (isAccepted ? 'ok' : 'wait') + '">' +
+                            (isAccepted ? ICONS.check + ' Бартер согласован' : ICONS.clock + ' Ожидает ответа') +
+                        '</span>' +
+                    '</div>' +
+                    '<p class="offer-line">Лот: <strong>' + escapeXml(o.targetItemTitle) + '</strong></p>' +
+                    '<p class="offer-line">Предложено взамен: <strong class="offer-want-strong">' + escapeXml(o.offeredThing) + '</strong></p>' +
+                    (o.botReply
+                        ? '<div class="bot-reply"><span style="color:var(--emerald);flex-shrink:0;margin-top:1px;">' + ICONS.msg + '</span><div><strong>Ответ ' + escapeXml(o.targetOwnerName) + ':</strong> ' + escapeXml(o.botReply) + '</div></div>'
+                        : '') +
+                    (isIncoming && !isAccepted
+                        ? '<button onclick="acceptOffer(' + o.id + ')" class="btn btn-primary" style="margin-top:10px;padding:7px 14px;font-size:12px;">Принять бартер</button>'
+                        : '') +
+                '</div>';
+            }).join('')
+            : '<p class="empty-inline">Пока нет активных предложений обмена.</p>';
+    }
+
+    function acceptOffer(offerId) {
+        const offer = offers.find(o => o.id === offerId);
+        if (offer) offer.status = 'accepted';
+        saveData();
+        renderProfile();
+        renderNav();
+        showToast("Бартер подтверждён");
+    }
+
+    function deleteItem(id) {
+        items = items.filter(i => i.id !== id);
+        saveData();
+        renderProfile();
+        renderItems();
+        showToast("Лот удалён");
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.innerHTML = ICONS.info + '<span>' + escapeXml(msg) + '</span>';
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() {
+            toast.classList.add('hidden');
+        }, 3500);
+    }
+
+    initStaticIcons();
+    renderNav();
+    renderCategories();
+    renderItems();
+</script>
+</body>
+</html>
